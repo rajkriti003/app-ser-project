@@ -72,22 +72,7 @@ Example project URL:
 
 `https://YOUR-USERNAME.github.io/smart-task-management-system/`
 
-## References
 
-1. GitHub Documentation – Creating a Repository
-   https://docs.github.com/en/get-started/start-your-journey/creating-a-repository-for-your-project-on-github
-
-2. GitHub Documentation – Uploading a Project
-   https://docs.github.com/en/get-started/start-your-journey/uploading-a-project-to-github
-
-3. MDN – Web Storage API
-   https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API
-
-4. MDN – Using the Web Storage API
-   https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API
-
-5. GitHub Pages Documentation
-   https://docs.github.com/en/pages/getting-started-with-github-pages
 
 ## Assessment Deliverables
 
@@ -96,4 +81,4 @@ Example project URL:
 - Architecture diagram
 - Application screenshots
 - Optional deployed application link
-- 10-minute project demonstration
+
