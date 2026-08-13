@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Task Management System</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+      transition: 0.2s;
+    }
+
+    body.dark {
+      background: #181a1b;
+      color: #eee;
+    }
+
+    .container {
+      width: min(1100px, 94%);
+      margin: 30px auto;
+    }
+
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 22px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    header h1 { font-size: 26px; }
+    header p { margin-top: 5px; opacity: 0.9; }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .theme-btn {
+      background: white;
+      color: #2563eb;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+    }
+
+    body.dark .card {
+      background: #242627;
+      color: #eee;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 12px;
+      background: white;
+      text-align: center;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    }
+
+    body.dark .stat { background: #242627; }
+
+    .stat h2 { color: #2563eb; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: white;
+      color: #222;
+    }
+
+    body.dark input,
+    body.dark select {
+      background: #333;
+      color: white;
+      border-color: #555;
+    }
+
+    .add-btn {
+      margin-top: 10px;
+      background: #2563eb;
+      color: white;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .task {
+      border: 1px solid #e1e5e9;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    body.dark .task { border-color: #444; }
+
+    .task.completed {
+      opacity: 0.65;
+    }
+
+    .task.completed .task-title {
+      text-decoration: line-through;
+    }
+
+    .task-title {
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .task-info {
+      margin-top: 7px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    body.dark .task-info { color: #bbb; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-right: 5px;
+    }
+
+    .low { background: #dcfce7; color: #166534; }
+    .medium { background: #fef3c7; color: #92400e; }
+    .high { background: #fee2e2; color: #991b1b; }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .complete-btn { background: #16a34a; color: white; }
+    .edit-btn { background: #f59e0b; color: white; }
+    .delete-btn { background: #dc2626; color: white; }
+
+    .ai-box {
+      background: #eef4ff;
+      border-left: 5px solid #2563eb;
+    }
+
+    body.dark .ai-box {
+      background: #1f2937;
+    }
+
+    .ai-btn {
+      background: #7c3aed;
+      color: white;
+      margin-top: 12px;
+    }
+
+    #aiResult {
+      margin-top: 12px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px;
+      color: #777;
+    }
+
+    @media (max-width: 800px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .controls { grid-template-columns: 1fr; }
+      .task { flex-direction: column; align-items: flex-start; }
+      .actions { justify-content: flex-start; }
+    }
+
+    @media (max-width: 500px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header>
+    <div>
+      <h1>Smart Task Manager</h1>
+      <p>Simple task management with a smart AI assistant</p>
+    </div>
+    <button class="theme-btn" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+  </header>
+
+  <!-- Dashboard -->
+  <div class="stats">
+    <div class="stat">
+      <h2 id="totalCount">0</h2>
+      <p>Total Tasks</p>
+    </div>
+    <div class="stat">
+      <h2 id="pendingCount">0</h2>
+      <p>Pending</p>
+    </div>
+    <div class="stat">
+      <h2 id="completedCount">0</h2>
+      <p>Completed</p>
+    </div>
+    <div class="stat">
+      <h2 id="highCount">0</h2>
+      <p>High Priority</p>
+    </div>
+  </div>
+
+  <!-- Add Task -->
+  <div class="card">
+    <h2>Add New Task</h2>
+
+    <div class="form-grid">
+      <input id="taskInput" type="text" placeholder="Enter task name..." />
+
+      <select id="priorityInput">
+        <option value="Low">Low</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="High">High</option>
+      </select>
+
+      <input id="categoryInput" type="text" placeholder="Category" />
+
+      <input id="dateInput" type="date" />
+    </div>
+
+    <button class="add-btn" onclick="addTask()">➕ Add Task</button>
+  </div>
+
+  <!-- AI Assistant -->
+  <div class="card ai-box">
+    <h2>🤖 Smart AI Assistant</h2>
+    <p style="margin-top:8px;">
+      Get intelligent suggestions based on your current tasks.
+    </p>
+    <button class="ai-btn" onclick="getAISuggestion()">✨ Generate Smart Suggestions</button>
+    <div id="aiResult"></div>
+  </div>
+
+  <!-- Task List -->
+  <div class="card">
+    <h2>My Tasks</h2>
+
+    <div class="controls" style="margin-top:15px;">
+      <input id="searchInput" type="text" placeholder="🔎 Search tasks..." oninput="renderTasks()" />
+
+      <select id="filterInput" onchange="renderTasks()">
+        <option value="All">All Tasks</option>
+        <option value="Pending">Pending</option>
+        <option value="Completed">Completed</option>
+      </select>
+
+      <select id="priorityFilter" onchange="renderTasks()">
+        <option value="All">All Priorities</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+    </div>
+
+    <div id="taskList"></div>
+  </div>
+
+</div>
+
+<script>
+  /*
+    SMART TASK MANAGEMENT SYSTEM
+    --------------------------------
+    Database: Browser LocalStorage
+    Frontend: HTML + CSS + JavaScript
+    Backend: Not required
+    AI: Smart rule-based task analysis
+  */
+
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+  let editId = null;
+
+  function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }
+
+  function addTask() {
+    const title = document.getElementById("taskInput").value.trim();
+    const priority = document.getElementById("priorityInput").value;
+    const category = document.getElementById("categoryInput").value.trim() || "General";
+    const dueDate = document.getElementById("dateInput").value;
+
+    if (!title) {
+      alert("Please enter a task.");
+      return;
+    }
+
+    if (editId !== null) {
+      const task = tasks.find(t => t.id === editId);
+
+      task.title = title;
+      task.priority = priority;
+      task.category = category;
+      task.dueDate = dueDate;
+
+      editId = null;
+      document.querySelector(".add-btn").innerText = "➕ Add Task";
+    } else {
+      tasks.push({
+        id: Date.now(),
+        title: title,
+        priority: priority,
+        category: category,
+        dueDate: dueDate,
+        completed: false,
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    clearForm();
+    saveTasks();
+    renderTasks();
+  }
+
+  function editTask(id) {
+    const task = tasks.find(t => t.id === id);
+
+    document.getElementById("taskInput").value = task.title;
+    document.getElementById("priorityInput").value = task.priority;
+    document.getElementById("categoryInput").value = task.category;
+    document.getElementById("dateInput").value = task.dueDate;
+
+    editId = id;
+    document.querySelector(".add-btn").innerText = "💾 Update Task";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteTask(id) {
+    if (confirm("Are you sure you want to delete this task?")) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+  }
+
+  function toggleTask(id) {
+    const task = tasks.find(t => t.id === id);
+    task.completed = !task.completed;
+
+    saveTasks();
+    renderTasks();
+  }
+
+  function clearForm() {
+    document.getElementById("taskInput").value = "";
+    document.getElementById("categoryInput").value = "";
+    document.getElementById("dateInput").value = "";
+    document.getElementById("priorityInput").value = "Medium";
+  }
+
+  function renderTasks() {
+    const list = document.getElementById("taskList");
+
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const statusFilter = document.getElementById("filterInput").value;
+    const priorityFilter = document.getElementById("priorityFilter").value;
+
+    let filteredTasks = tasks.filter(task => {
+
+      const matchesSearch =
+        task.title.toLowerCase().includes(search) ||
+        task.category.toLowerCase().includes(search);
+
+      const matchesStatus =
+        statusFilter === "All" ||
+        (statusFilter === "Completed" && task.completed) ||
+        (statusFilter === "Pending" && !task.completed);
+
+      const matchesPriority =
+        priorityFilter === "All" ||
+        task.priority === priorityFilter;
+
+      return matchesSearch && matchesStatus && matchesPriority;
+    });
+
+    if (filteredTasks.length === 0) {
+      list.innerHTML = '<div class="empty">No tasks found.</div>';
+    } else {
+      list.innerHTML = filteredTasks.map(task => `
+        <div class="task ${task.completed ? "completed" : ""}">
+
+          <div>
+            <div class="task-title">${escapeHTML(task.title)}</div>
+
+            <div class="task-info">
+              <span class="badge ${task.priority.toLowerCase()}">
+                ${task.priority}
+              </span>
+
+              <span class="badge">
+                ${escapeHTML(task.category)}
+              </span>
+
+              ${task.dueDate ? "📅 Due: " + task.dueDate : ""}
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="complete-btn" onclick="toggleTask(${task.id})">
+              ${task.completed ? "↩ Pending" : "✓ Complete"}
+            </button>
+
+            <button class="edit-btn" onclick="editTask(${task.id})">
+              ✏ Edit
+            </button>
+
+            <button class="delete-btn" onclick="deleteTask(${task.id})">
+              🗑 Delete
+            </button>
+          </div>
+
+        </div>
+      `).join("");
+    }
+
+    updateDashboard();
+  }
+
+  function updateDashboard() {
+    const total = tasks.length;
+    const completed = tasks.filter(t => t.completed).length;
+    const pending = total - completed;
+    const high = tasks.filter(t => t.priority === "High" && !t.completed).length;
+
+    document.getElementById("totalCount").innerText = total;
+    document.getElementById("pendingCount").innerText = pending;
+    document.getElementById("completedCount").innerText = completed;
+    document.getElementById("highCount").innerText = high;
+  }
+
+  /*
+    AI-STYLE SMART ASSISTANT
+
+    This keeps the project completely single-file and requires
+    no server or API key. It analyses task titles, priority,
+    completion status and due dates to generate suggestions.
+  */
+  function getAISuggestion() {
+
+    const result = document.getElementById("aiResult");
+
+    if (tasks.length === 0) {
+      result.innerText =
+        "🤖 Add a few tasks first. I will analyse them and suggest what you should work on.";
+      return;
+    }
+
+    const pending = tasks.filter(t => !t.completed);
+
+    if (pending.length === 0) {
+      result.innerText =
+        "🎉 Excellent! All your tasks are completed. You have no pending work.";
+      return;
+    }
+
+    const highTasks = pending.filter(t => t.priority === "High");
+
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    const overdue = pending.filter(t => {
+      if (!t.dueDate) return false;
+      const date = new Date(t.dueDate);
+      return date < today;
+    });
+
+    const todayTasks = pending.filter(t => {
+      if (!t.dueDate) return false;
+      const date = new Date(t.dueDate);
+      return date.getTime() === today.getTime();
+    });
+
+    let message = "🤖 Smart Analysis\n\n";
+
+    if (overdue.length > 0) {
+      message += "🔴 Priority suggestion: Complete your overdue task(s) first.\n";
+      message += "   → " + overdue.map(t => t.title).join(", ") + "\n\n";
+    }
+
+    if (highTasks.length > 0) {
+      message += "🔥 High-priority tasks:\n";
+      message += "   → " + highTasks.map(t => t.title).join(", ") + "\n\n";
+    }
+
+    if (todayTasks.length > 0) {
+      message += "📅 Due today:\n";
+      message += "   → " + todayTasks.map(t => t.title).join(", ") + "\n\n";
+    }
+
+    const categories = {};
+
+    pending.forEach(task => {
+      categories[task.category] =
+        (categories[task.category] || 0) + 1;
+    });
+
+    const largestCategory = Object.keys(categories)
+      .sort((a,b) => categories[b] - categories[a])[0];
+
+    if (largestCategory) {
+      message +=
+        "📌 Focus suggestion: You have the most pending work in '" +
+        largestCategory + "'. Consider completing one task from this category next.\n\n";
+    }
+
+    if (
+      overdue.length === 0 &&
+      highTasks.length === 0 &&
+      todayTasks.length === 0
+    ) {
+      message +=
+        "✅ No urgent task detected. Start with the highest-priority pending task and work through your list one task at a time.\n";
+    }
+
+    result.innerText = message;
+  }
+
+  function toggleDarkMode() {
+    document.body.classList.toggle("dark");
+
+    localStorage.setItem(
+      "darkMode",
+      document.body.classList.contains("dark")
+    );
+  }
+
+  function escapeHTML(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  if (localStorage.getItem("darkMode") === "true") {
+    document.body.classList.add("dark");
+  }
+
+  renderTasks();
+</script>
+
+</body>
+</html>
