@@ -64,14 +64,6 @@ The assistant analyzes:
 
 It then generates simple task-prioritization suggestions.
 
-## Deployment
-
-Because the project is a static HTML application, it can be deployed using GitHub Pages.
-
-Example project URL:
-
-`https://YOUR-USERNAME.github.io/smart-task-management-system/`
-
 
 
 ## Assessment Deliverables
